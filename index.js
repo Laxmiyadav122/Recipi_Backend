@@ -1,10 +1,10 @@
 const bodyParse = require('body-parser');
-
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const AuthRouter = require('./Routes/AuthRouter');
+const health = require('./Routes/health.js')
 
 const mongoString = process.env.DATABASE_URL;
 mongoose.connect(mongoString);
@@ -19,18 +19,19 @@ database.once('connected', () =>{
 });
 
 const app = express();
+
 app.use(cors());
 app.use(express.json());
 
-const PORT = process.env.PORT || 8080;
-
-// Health check endpoint
-app.get("/", (req, res) => {
-  res.status(200).json({ message: "Backend is running Laxmi ✅" });
-});
-
-
 app.use('/auth', AuthRouter);
+app.use('/health', health);
+
+app.get("/", (req, res) => {
+    res.send("API is running...");
+  });
+   
+
+const PORT = process.env.PORT || 8080;
 
 app.listen(8080, () =>{
     console.log(`Server Started at ${8080}`)
